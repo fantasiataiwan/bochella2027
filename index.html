@@ -483,7 +483,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dusk);
 <div class="panel" id="panel-timeline">
 <div class="sec-label">時間軸 · 所有事件串起來</div>
 <div class="tl-note" id="tlcount"></div>
-<div class="tl-note">每張卡片依類型分色。事件結束後整張卡片會反灰，進行中的事件會有橘色外框和「進行中」標籤。時間用事件所在地時間，美西同一欄會附台灣時間。虛線框是可選行程。住宿卡片代表入住時間；還沒訂的住宿會有紅色外框和「尚未訂房」提醒，到「待辦」頁勾選該項住宿後就會變成「已訂」。這是我依規劃表整理的預定時間，實際以訂位確認單和官網為準。</div>
+<div class="tl-note">每張卡片依類型分色。事件結束後整張卡片會反灰，進行中的事件會有橘色外框和「進行中」標籤。時間用事件所在地時間，美西同一欄會附台灣時間。虛線框是可選行程。住宿卡片代表入住時間；還沒訂的住宿，以及還沒預約的羚羊谷導覽、還沒買的 Sphere 與 Cirque 票、還沒確認的租車細節，會有紅色外框和提醒，到「待辦」頁勾選對應項目後就會變成綠色的已完成標籤。這是我依規劃表整理的預定時間，實際以訂位確認單和官網為準。</div>
 <div class="tl-bar" id="tlbar"></div>
 <div class="tl-sim">預覽時間（台灣時間）：<input type="datetime-local" id="tlsim" onchange="tlRender()"><button onclick="document.getElementById('tlsim').value='';tlRender()">回到現在</button></div>
 <div id="tllist"></div>
@@ -896,7 +896,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dusk);
   <div class="citem" onclick="tc(this)" data-id="c33"><div class="cbox"><span class="ctick">✓</span></div><div class="ctext">訂 Las Vegas 住宿 #1 — Strip 中段（4/6–4/7，1 晚，含 Resort Fee ≤ $200）；訂之前先確認 Sphere 4/6 場次</div></div>
   <div class="citem" onclick="tc(this)" data-id="c49"><div class="cbox"><span class="ctick">✓</span></div><div class="ctext">訂 Page 住宿（4/7–4/8，1 晚），問停車費、是否有 EV 充電</div></div>
   <div class="citem" onclick="tc(this)" data-id="c51"><div class="cbox"><span class="ctick">✓</span></div><div class="ctext">訂 Las Vegas 住宿 #2（4/8–4/9，1 晚，含 Resort Fee ≤ $200），先確認 4/8 想看的 Cirque 有場次</div></div>
-  <div class="citem" onclick="tc(this)" data-id="c52"><div class="cbox"><span class="ctick">✓</span></div><div class="ctext">住宿訂好後，買 Sphere 4/6 與 Cirque 4/8 的票（官網為準）</div></div>
+  <div class="citem" onclick="tc(this)" data-id="c54"><div class="cbox"><span class="ctick">✓</span></div><div class="ctext">買 Sphere 4/6 的票（住宿訂好後；場次與票價以官網為準）</div></div>
+  <div class="citem" onclick="tc(this)" data-id="c55"><div class="cbox"><span class="ctick">✓</span></div><div class="ctext">買 Cirque du Soleil 4/8 的票（Mystère、O 或 Michael Jackson ONE，先確認 4/8 有場次）</div></div>
   <div class="citem" onclick="tc(this)" data-id="c53"><div class="cbox"><span class="ctick">✓</span></div><div class="ctext">確認 SkyHorse 取車地點、第 9／10 天計費、全險是否含玻璃與車內物品、Sentry Mode 能否使用</div></div>
   <div class="citem" onclick="tc(this)" data-id="c35"><div class="cbox"><span class="ctick">✓</span></div><div class="ctext">訂 LA 住宿 — Hollywood / Studio City（4/12–4/14，2 晚）</div></div>
 </div>
@@ -1036,13 +1037,14 @@ document.getElementById('ni').addEventListener('keydown',e=>{if(e.key==='Enter')
 const TL_TYPES={trans:['🚗 交通','t-trans','#2B6CB0'],lodge:['🏨 住宿','t-lodge','#7A4BB0'],sight:['📍 景點','t-sight','#3E8E4F'],fest:['🎵 演出/音樂祭','t-fest','#C4603A'],food:['🍽️ 餐飲','t-food','#D4A843']};
 const TL_DAYS={'04-04':['日','出發夜'],'04-05':['一','抵達 LA · Santa Monica'],'04-06':['二','→ Las Vegas · Sphere'],'04-07':['三','→ Page · 羚羊谷 · 馬蹄灣'],'04-08':['四','→ Las Vegas · Cirque'],'04-09':['五','→ Palm Desert · Coachella Day 1'],'04-10':['六','Coachella Day 2'],'04-11':['日','Coachella Day 3'],'04-12':['一','→ LA · Hollywood'],'04-13':['二','Universal Studios'],'04-14':['三','還車 · 返程'],'04-15':['四','馬尼拉過夜轉機'],'04-16':['五','返抵台灣']};
 const TW='+08:00',US='-07:00';
+const TL_BK={c53:['尚未確認租車細節','✓ 已確認'],c54:['尚未買票','✓ 已買票'],c55:['尚未買票','✓ 已買票'],c50:['尚未預約導覽','✓ 已預約']};
 // [day, 本地開始時間, 時區, 分鐘, 類型, 標題, 備註, 可選?]
 const TL=[
 ['04-04','2027-04-04T21:00',TW,145,'trans','✈️ PR895 桃園 TPE → 馬尼拉 MNL','21:00 起飛，23:25 抵達'],
 ['04-04','2027-04-04T23:25',TW,680,'trans','🛋️ 馬尼拉轉機（約 12 小時）','貴賓室使用規則、行李是否直掛都要向菲航確認；登機證日期問題未確認'],
 ['04-05','2027-04-05T11:25',TW,815,'trans','✈️ PR112 馬尼拉 MNL → 洛杉磯 LAX','LAX 當地 10:00 抵達（跨日線）'],
 ['04-05','2027-04-05T10:00',US,90,'trans','🛬 抵達 LAX、入境','預留 60–90 分鐘；ESTA 要先辦好'],
-['04-05','2027-04-05T11:30',US,60,'trans','🚗 SkyHorse 取 Tesla Model Y','取車地點先確認；車身拍照存證；第二駕駛一起出示證件'],
+['04-05','2027-04-05T11:30',US,60,'trans','🚗 SkyHorse 取 Tesla Model Y','取車地點先確認；車身拍照存證；第二駕駛一起出示證件',0,'c53'],
 ['04-05','2027-04-05T12:30',US,45,'trans','🚗 開到 Santa Monica、寄放行李','落地當天只開這一段'],
 ['04-05','2027-04-05T13:30',US,60,'food','🍽️ 午餐 · Third Street Promenade'],
 ['04-05','2027-04-05T15:00',US,120,'sight','🎡 Santa Monica Pier'],
@@ -1058,14 +1060,14 @@ const TL=[
 ['04-06','2027-04-06T16:00',US,60,'lodge','🏨 入住 Las Vegas #1','先問清楚 Resort Fee 與停車費',0,'c33'],
 ['04-06','2027-04-06T17:30',US,60,'sight','🎡 High Roller 摩天輪','官網提前買'],
 ['04-06','2027-04-06T18:45',US,75,'food','🍽️ 晚餐'],
-['04-06','2027-04-06T20:00',US,120,'fest','🌐 The Sphere 晚場','場次與票價以官網為準；入場預留 30 分鐘'],
+['04-06','2027-04-06T20:00',US,120,'fest','🌐 The Sphere 晚場','場次與票價以官網為準；入場預留 30 分鐘',0,'c54'],
 ['04-06','2027-04-06T22:00',US,90,'sight','🎰 賭場初體驗','先訂損失上限，帶護照',1],
 ['04-07','2027-04-07T06:30',US,30,'food','☕ 早餐、退房'],
 ['04-07','2027-04-07T07:00',US,180,'trans','🚗 Vegas → St. George / Kanab','輪流開'],
 ['04-07','2027-04-07T10:00',US,45,'trans','⚡ 補電 + 早午餐'],
 ['04-07','2027-04-07T10:45',US,135,'trans','🚗 → Page, Arizona'],
 ['04-07','2027-04-07T13:00',US,90,'food','🍽️ Page 午餐，導覽報到','提早 30 分鐘報到'],
-['04-07','2027-04-07T14:30',US,90,'sight','🌀 Lower Antelope Canyon 導覽','時間依確認信；Navajo Nation 有日光節約，可能差 1 小時，要確認'],
+['04-07','2027-04-07T14:30',US,90,'sight','🌀 Lower Antelope Canyon 導覽','時間依確認信；Navajo Nation 有日光節約，可能差 1 小時，要確認',0,'c50'],
 ['04-07','2027-04-07T16:30',US,60,'lodge','🏨 入住 Page 旅館','問停車與 EV 充電',0,'c49'],
 ['04-07','2027-04-07T18:30',US,90,'sight','🌅 Horseshoe Bend 日落','約 19:15 日落；睡不夠就砍這站'],
 ['04-07','2027-04-07T20:30',US,60,'food','🍽️ Page 晚餐，早睡'],
@@ -1075,7 +1077,7 @@ const TL=[
 ['04-08','2027-04-08T11:30',US,180,'trans','🚗 → Las Vegas'],
 ['04-08','2027-04-08T14:30',US,60,'lodge','🏨 入住 Las Vegas #2','',0,'c51'],
 ['04-08','2027-04-08T16:00',US,120,'food','🎰 賭場 / 晚餐'],
-['04-08','2027-04-08T18:30',US,120,'fest','🎭 Cirque du Soleil','4/8 週四：Mystère、O、Michael Jackson ONE；18:30 或 21:00 場，票尚未買'],
+['04-08','2027-04-08T18:30',US,120,'fest','🎭 Cirque du Soleil','4/8 週四：Mystère、O、Michael Jackson ONE；18:30 或 21:00 場，票尚未買',0,'c55'],
 ['04-09','2027-04-09T07:30',US,150,'trans','🚗 Las Vegas → Barstow','退房後出發'],
 ['04-09','2027-04-09T10:00',US,60,'trans','⚡ Barstow 補電 + 早午餐'],
 ['04-09','2027-04-09T11:00',US,90,'trans','🚗 → Palm Desert'],
@@ -1143,7 +1145,7 @@ function tlRender(){
       const tw=e.tz===TW?'':'<small>台灣 '+tlFmt(e.s,'Asia/Taipei')+'</small>';
       html+='<div class="tl-item '+TL_TYPES[e.type][1]+(past?' past':'')+(cur?' now':'')+(e.opt?' opt':'')+(unb?' unbooked':'')+'">'
        +'<div class="tl-time">'+tlHM(e.s,e.tz==TW?'Asia/Taipei':'America/Los_Angeles')+'–'+tlHM(e.en,e.tz==TW?'Asia/Taipei':'America/Los_Angeles')+'<small>'+tzn+'</small>'+tw+'</div>'
-       +'<div class="tl-body"><div class="tl-title">'+e.t+(e.opt?'<span class="tl-tag">可選</span>':'')+(unb?'<span class="tl-tag warn">⚠️ 尚未訂房</span>':'')+(booked?'<span class="tl-tag ok">✓ 已訂</span>':'')+(cur?'<span class="tl-tag now">進行中</span>':'')+(e===nxt&&!cur?'<span class="tl-tag next">下一個</span>':'')+'</div>'
+       +'<div class="tl-body"><div class="tl-title">'+e.t+(e.opt?'<span class="tl-tag">可選</span>':'')+(unb?'<span class="tl-tag warn">⚠️ '+((TL_BK[e.bk]||[])[0]||'尚未訂房')+'</span>':'')+(booked?'<span class="tl-tag ok">'+((TL_BK[e.bk]||[])[1]||'✓ 已訂')+'</span>':'')+(cur?'<span class="tl-tag now">進行中</span>':'')+(e===nxt&&!cur?'<span class="tl-tag next">下一個</span>':'')+'</div>'
        +(e.n?'<div class="tl-sub">'+e.n+'</div>':'')+'</div></div>';
     });
   });
