@@ -169,6 +169,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dusk);
 .tl-tag.now{background:#C4603A;color:#fff}.tl-tag.next{background:#2C2118;color:#fff}
 .tl-item.opt{border-style:dashed;border-left-style:solid;outline:1px dashed rgba(0,0,0,.2);outline-offset:-1px}
 .tl-item.past{filter:grayscale(1);opacity:.5;background:#ececec!important;border-left-color:#aaa!important}
+.tl-item.unbooked{border:2px solid #D32F2F;border-left-width:6px;background-image:linear-gradient(rgba(211,47,47,.06),rgba(211,47,47,.06))}
+.tl-tag.warn{background:#D32F2F;color:#fff}.tl-tag.ok{background:#3E8E4F;color:#fff}
 .tl-item.now{box-shadow:0 0 0 2px #C4603A}
 .t-trans{background:#E3EDF8;border-left-color:#2B6CB0}
 .t-lodge{background:#EEE6F6;border-left-color:#7A4BB0}
@@ -481,7 +483,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dusk);
 <div class="panel" id="panel-timeline">
 <div class="sec-label">時間軸 · 所有事件串起來</div>
 <div class="tl-note" id="tlcount"></div>
-<div class="tl-note">每張卡片依類型分色。事件結束後整張卡片會反灰，進行中的事件會有橘色外框和「進行中」標籤。時間用事件所在地時間，美西同一欄會附台灣時間。虛線框是可選行程。住宿卡片代表入住時間，不是房價或訂房狀態。這是我依規劃表整理的預定時間，實際以訂位確認單和官網為準。</div>
+<div class="tl-note">每張卡片依類型分色。事件結束後整張卡片會反灰，進行中的事件會有橘色外框和「進行中」標籤。時間用事件所在地時間，美西同一欄會附台灣時間。虛線框是可選行程。住宿卡片代表入住時間；還沒訂的住宿會有紅色外框和「尚未訂房」提醒，到「待辦」頁勾選該項住宿後就會變成「已訂」。這是我依規劃表整理的預定時間，實際以訂位確認單和官網為準。</div>
 <div class="tl-bar" id="tlbar"></div>
 <div class="tl-sim">預覽時間（台灣時間）：<input type="datetime-local" id="tlsim" onchange="tlRender()"><button onclick="document.getElementById('tlsim').value='';tlRender()">回到現在</button></div>
 <div id="tllist"></div>
@@ -1020,7 +1022,7 @@ function go(id){
   const ids=['itinerary','timeline','flight','charge','driving','budget','checklist','phrases','notes'];
   document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',ids[i]===id));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+id));
-  if(id==='timeline'&&window.tlScroll)setTimeout(tlScroll,50);
+  if(id==='timeline'&&window.tlRender){tlRender();setTimeout(tlScroll,50);}
 }
 function ac(item,checked){item.querySelector('.cbox').classList.toggle('checked',checked);item.querySelector('.ctext').classList.toggle('done',checked);}
 function tc(item){const id=item.dataset.id;const was=item.querySelector('.cbox').classList.contains('checked');ac(item,!was);D.checks[id]=!was;sv(D);up();}
@@ -1046,14 +1048,14 @@ const TL=[
 ['04-05','2027-04-05T15:00',US,120,'sight','🎡 Santa Monica Pier'],
 ['04-05','2027-04-05T17:00',US,90,'sight','🏄 Venice Beach','精神好可改去 El Matador（Malibu，停車少、要走階梯）',1],
 ['04-05','2027-04-05T18:30',US,90,'food','🌅 日落 + 晚餐'],
-['04-05','2027-04-05T20:00',US,60,'lodge','🏨 入住 Santa Monica（需有停車位）','4/6 早上退房；住宿尚未訂'],
+['04-05','2027-04-05T20:00',US,60,'lodge','🏨 入住 Santa Monica（需有停車位）','4/6 早上退房',0,'c48'],
 ['04-06','2027-04-06T08:30',US,60,'food','☕ 早餐、退房'],
 ['04-06','2027-04-06T09:30',US,180,'trans','🚗 Santa Monica → Barstow（I-10 → I-15）','避開 LA 尖峰'],
 ['04-06','2027-04-06T11:00',US,45,'sight','🍔 The Original McDonald\'s Museum（San Bernardino）','免費，約 10:00–17:00（第三方資料）；去的話跳過 Seven Magic Mountains',1],
 ['04-06','2027-04-06T12:30',US,60,'trans','⚡ Barstow Supercharger 充電 + 午餐'],
 ['04-06','2027-04-06T13:30',US,150,'trans','🚗 Barstow → Las Vegas'],
 ['04-06','2027-04-06T14:30',US,60,'sight','🎨 Seven Magic Mountains','沿路停靠，免費，太累就跳過',1],
-['04-06','2027-04-06T16:00',US,60,'lodge','🏨 入住 Las Vegas #1','先問清楚 Resort Fee 與停車費；住宿尚未訂'],
+['04-06','2027-04-06T16:00',US,60,'lodge','🏨 入住 Las Vegas #1','先問清楚 Resort Fee 與停車費',0,'c33'],
 ['04-06','2027-04-06T17:30',US,60,'sight','🎡 High Roller 摩天輪','官網提前買'],
 ['04-06','2027-04-06T18:45',US,75,'food','🍽️ 晚餐'],
 ['04-06','2027-04-06T20:00',US,120,'fest','🌐 The Sphere 晚場','場次與票價以官網為準；入場預留 30 分鐘'],
@@ -1064,14 +1066,14 @@ const TL=[
 ['04-07','2027-04-07T10:45',US,135,'trans','🚗 → Page, Arizona'],
 ['04-07','2027-04-07T13:00',US,90,'food','🍽️ Page 午餐，導覽報到','提早 30 分鐘報到'],
 ['04-07','2027-04-07T14:30',US,90,'sight','🌀 Lower Antelope Canyon 導覽','時間依確認信；Navajo Nation 有日光節約，可能差 1 小時，要確認'],
-['04-07','2027-04-07T16:30',US,60,'lodge','🏨 入住 Page 旅館','住宿尚未訂；問停車與 EV 充電'],
+['04-07','2027-04-07T16:30',US,60,'lodge','🏨 入住 Page 旅館','問停車與 EV 充電',0,'c49'],
 ['04-07','2027-04-07T18:30',US,90,'sight','🌅 Horseshoe Bend 日落','約 19:15 日落；睡不夠就砍這站'],
 ['04-07','2027-04-07T20:30',US,60,'food','🍽️ Page 晚餐，早睡'],
 ['04-08','2027-04-08T07:00',US,30,'food','☕ 早餐、退房，Page 充滿電'],
 ['04-08','2027-04-08T07:30',US,180,'trans','🚗 Page → Kanab / St. George'],
 ['04-08','2027-04-08T10:30',US,60,'trans','⚡ 補電 + 午餐'],
 ['04-08','2027-04-08T11:30',US,180,'trans','🚗 → Las Vegas'],
-['04-08','2027-04-08T14:30',US,60,'lodge','🏨 入住 Las Vegas #2','住宿尚未訂'],
+['04-08','2027-04-08T14:30',US,60,'lodge','🏨 入住 Las Vegas #2','',0,'c51'],
 ['04-08','2027-04-08T16:00',US,120,'food','🎰 賭場 / 晚餐'],
 ['04-08','2027-04-08T18:30',US,120,'fest','🎭 Cirque du Soleil','4/8 週四：Mystère、O、Michael Jackson ONE；18:30 或 21:00 場，票尚未買'],
 ['04-09','2027-04-09T07:30',US,150,'trans','🚗 Las Vegas → Barstow','退房後出發'],
@@ -1098,7 +1100,7 @@ const TL=[
 ['04-12','2027-04-12T12:30',US,60,'food','🍔 Grand Central Market 午餐'],
 ['04-12','2027-04-12T14:00',US,90,'sight','🎯 LA Gun Club 靶場','帶護照；累了可砍',1],
 ['04-12','2027-04-12T15:30',US,45,'sight','🎮 GTA 5 聖地（Florence & Normandie）','開車繞過拍照，不要久留',1],
-['04-12','2027-04-12T16:30',US,60,'lodge','🏨 入住 Hollywood / Studio City（4/12–14）','住宿尚未訂；連住 2 晚'],
+['04-12','2027-04-12T16:30',US,60,'lodge','🏨 入住 Hollywood / Studio City（4/12–14）','連住 2 晚',0,'c35'],
 ['04-12','2027-04-12T18:30',US,120,'sight','🔭 Griffith Observatory 日落 + Hollywood Sign'],
 ['04-12','2027-04-12T20:30',US,120,'sight','🌟 Hollywood Walk of Fame、TCL 中國戲院 + 晚餐'],
 ['04-13','2027-04-13T09:00',US,90,'sight','🍄 Universal Studios：Super Nintendo World','App 預約入場時段'],
@@ -1122,7 +1124,7 @@ function tlNow(){const v=document.getElementById('tlsim').value;return v?new Dat
 function tlFmt(d,tz){return new Intl.DateTimeFormat('zh-TW',{timeZone:tz,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);}
 function tlHM(d,tz){return new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(d);}
 function tlRender(){
-  const now=tlNow();const ev=TL.map(e=>{const s=new Date(e[1]+':00'+e[2]);return {day:e[0],s,en:new Date(s.getTime()+e[3]*60000),tz:e[2],type:e[4],t:e[5],n:e[6]||'',opt:!!e[7]};}).sort((a,b)=>a.s-b.s);
+  const now=tlNow();const ev=TL.map(e=>{const s=new Date(e[1]+':00'+e[2]);return {day:e[0],s,en:new Date(s.getTime()+e[3]*60000),tz:e[2],type:e[4],t:e[5],n:e[6]||'',opt:!!e[7],bk:e[8]||''};}).sort((a,b)=>a.s-b.s);
   const vis=ev.filter(e=>!tlOff.has(e.type));
   const nxt=vis.find(e=>e.s>now&&!(e.opt));
   const first=ev[0].s;const days=Math.ceil((first-new Date())/86400000);
@@ -1136,11 +1138,12 @@ function tlRender(){
     list.forEach(e=>{
       const past=now>=e.en,cur=now>=e.s&&now<e.en;
       if(tlHidePast&&past)return;
+      const booked=e.bk&&D.checks&&D.checks[e.bk];const unb=e.bk&&!booked;
       const tzn=e.tz===TW?'台灣/馬尼拉':'美西';
       const tw=e.tz===TW?'':'<small>台灣 '+tlFmt(e.s,'Asia/Taipei')+'</small>';
-      html+='<div class="tl-item '+TL_TYPES[e.type][1]+(past?' past':'')+(cur?' now':'')+(e.opt?' opt':'')+'">'
+      html+='<div class="tl-item '+TL_TYPES[e.type][1]+(past?' past':'')+(cur?' now':'')+(e.opt?' opt':'')+(unb?' unbooked':'')+'">'
        +'<div class="tl-time">'+tlHM(e.s,e.tz==TW?'Asia/Taipei':'America/Los_Angeles')+'–'+tlHM(e.en,e.tz==TW?'Asia/Taipei':'America/Los_Angeles')+'<small>'+tzn+'</small>'+tw+'</div>'
-       +'<div class="tl-body"><div class="tl-title">'+e.t+(e.opt?'<span class="tl-tag">可選</span>':'')+(cur?'<span class="tl-tag now">進行中</span>':'')+(e===nxt&&!cur?'<span class="tl-tag next">下一個</span>':'')+'</div>'
+       +'<div class="tl-body"><div class="tl-title">'+e.t+(e.opt?'<span class="tl-tag">可選</span>':'')+(unb?'<span class="tl-tag warn">⚠️ 尚未訂房</span>':'')+(booked?'<span class="tl-tag ok">✓ 已訂</span>':'')+(cur?'<span class="tl-tag now">進行中</span>':'')+(e===nxt&&!cur?'<span class="tl-tag next">下一個</span>':'')+'</div>'
        +(e.n?'<div class="tl-sub">'+e.n+'</div>':'')+'</div></div>';
     });
   });
