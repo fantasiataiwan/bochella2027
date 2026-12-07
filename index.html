@@ -149,6 +149,32 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dusk);
 .ndel:hover{color:var(--terra)}
 .nempty{font-size:13px;color:var(--muted);text-align:center;padding:2rem 0}
 .divider{height:1px;background:var(--bd);margin:1.5rem 0}
+.tl-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1rem}
+.tl-chip{font-size:11px;padding:4px 10px;border-radius:20px;border:1.5px solid;cursor:pointer;user-select:none}
+.tl-chip.off{opacity:.35;text-decoration:line-through}
+.tl-note{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:1rem}
+.tl-sim{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:12px;color:var(--muted);margin-bottom:1.25rem}
+.tl-sim input{font-size:12px;padding:3px 6px;border:1px solid var(--bd);border-radius:6px}
+.tl-sim button{font-size:12px;padding:3px 10px;border:1px solid var(--bd);border-radius:6px;background:#fff;cursor:pointer}
+.tl-day{margin:1.5rem 0 .6rem;font-size:13px;font-weight:600;color:var(--dusk)}
+.tl-day small{font-weight:400;color:var(--muted);margin-left:.4rem}
+.tl-day.alldone{filter:grayscale(1);opacity:.5}
+.tl-item{display:flex;gap:.75rem;border-left:4px solid;border-radius:8px;padding:.6rem .8rem;margin-bottom:.5rem;transition:filter .3s,opacity .3s}
+.tl-time{min-width:96px;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums}
+.tl-time small{display:block;color:#6b5d50;font-size:10px}
+.tl-body{flex:1;min-width:0}
+.tl-title{font-size:13px;font-weight:500;line-height:1.5}
+.tl-sub{font-size:11px;color:#5d5044;line-height:1.55;margin-top:2px}
+.tl-tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;margin-left:6px;background:rgba(0,0,0,.08);vertical-align:1px}
+.tl-tag.now{background:#C4603A;color:#fff}.tl-tag.next{background:#2C2118;color:#fff}
+.tl-item.opt{border-style:dashed;border-left-style:solid;outline:1px dashed rgba(0,0,0,.2);outline-offset:-1px}
+.tl-item.past{filter:grayscale(1);opacity:.5;background:#ececec!important;border-left-color:#aaa!important}
+.tl-item.now{box-shadow:0 0 0 2px #C4603A}
+.t-trans{background:#E3EDF8;border-left-color:#2B6CB0}
+.t-lodge{background:#EEE6F6;border-left-color:#7A4BB0}
+.t-sight{background:#E3F0E5;border-left-color:#3E8E4F}
+.t-fest{background:#FBE6DC;border-left-color:#C4603A}
+.t-food{background:#FBF1D4;border-left-color:#D4A843}
 </style>
 </head>
 <body>
@@ -172,6 +198,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dusk);
 <div class="tabs-bar">
   <div class="tabs">
     <div class="tab active" onclick="go('itinerary')">📅 每日行程</div>
+    <div class="tab" onclick="go('timeline')">🗓️ 時間軸</div>
     <div class="tab" onclick="go('flight')">✈️ 航班 & 租車</div>
     <div class="tab" onclick="go('charge')">⚡ 充電規劃</div>
     <div class="tab" onclick="go('driving')">🚦 加州交通規則</div>
@@ -451,6 +478,15 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dusk);
 </div>
 
 <!-- ===== FLIGHT & CAR ===== -->
+<div class="panel" id="panel-timeline">
+<div class="sec-label">時間軸 · 所有事件串起來</div>
+<div class="tl-note" id="tlcount"></div>
+<div class="tl-note">每張卡片依類型分色。事件結束後整張卡片會反灰，進行中的事件會有橘色外框和「進行中」標籤。時間用事件所在地時間，美西同一欄會附台灣時間。虛線框是可選行程。住宿卡片代表入住時間，不是房價或訂房狀態。這是我依規劃表整理的預定時間，實際以訂位確認單和官網為準。</div>
+<div class="tl-bar" id="tlbar"></div>
+<div class="tl-sim">預覽時間（台灣時間）：<input type="datetime-local" id="tlsim" onchange="tlRender()"><button onclick="document.getElementById('tlsim').value='';tlRender()">回到現在</button></div>
+<div id="tllist"></div>
+</div>
+
 <div class="panel" id="panel-flight">
 <div class="sec-label">航班資訊</div>
 <div class="card" style="margin-bottom:1.25rem">
@@ -981,9 +1017,10 @@ function ld(){
 function sv(d){try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}}
 let D=ld();
 function go(id){
-  const ids=['itinerary','flight','charge','driving','budget','checklist','phrases','notes'];
+  const ids=['itinerary','timeline','flight','charge','driving','budget','checklist','phrases','notes'];
   document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',ids[i]===id));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+id));
+  if(id==='timeline'&&window.tlScroll)setTimeout(tlScroll,50);
 }
 function ac(item,checked){item.querySelector('.cbox').classList.toggle('checked',checked);item.querySelector('.ctext').classList.toggle('done',checked);}
 function tc(item){const id=item.dataset.id;const was=item.querySelector('.cbox').classList.contains('checked');ac(item,!was);D.checks[id]=!was;sv(D);up();}
@@ -994,7 +1031,129 @@ function rn(){const nl=document.getElementById('nl'),ne=document.getElementById(
 function addNote(){const inp=document.getElementById('ni');const text=inp.value.trim();if(!text)return;const now=new Date();const time=now.toLocaleDateString('zh-TW')+' '+now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});D.notes=D.notes||[];D.notes.push({text,time});sv(D);inp.value='';rn();}
 function dn(i){D.notes.splice(i,1);sv(D);rn();}
 document.getElementById('ni').addEventListener('keydown',e=>{if(e.key==='Enter')addNote();});
-initCL();rn();
+const TL_TYPES={trans:['🚗 交通','t-trans','#2B6CB0'],lodge:['🏨 住宿','t-lodge','#7A4BB0'],sight:['📍 景點','t-sight','#3E8E4F'],fest:['🎵 演出/音樂祭','t-fest','#C4603A'],food:['🍽️ 餐飲','t-food','#D4A843']};
+const TL_DAYS={'04-04':['日','出發夜'],'04-05':['一','抵達 LA · Santa Monica'],'04-06':['二','→ Las Vegas · Sphere'],'04-07':['三','→ Page · 羚羊谷 · 馬蹄灣'],'04-08':['四','→ Las Vegas · Cirque'],'04-09':['五','→ Palm Desert · Coachella Day 1'],'04-10':['六','Coachella Day 2'],'04-11':['日','Coachella Day 3'],'04-12':['一','→ LA · Hollywood'],'04-13':['二','Universal Studios'],'04-14':['三','還車 · 返程'],'04-15':['四','馬尼拉過夜轉機'],'04-16':['五','返抵台灣']};
+const TW='+08:00',US='-07:00';
+// [day, 本地開始時間, 時區, 分鐘, 類型, 標題, 備註, 可選?]
+const TL=[
+['04-04','2027-04-04T21:00',TW,145,'trans','✈️ PR895 桃園 TPE → 馬尼拉 MNL','21:00 起飛，23:25 抵達'],
+['04-04','2027-04-04T23:25',TW,680,'trans','🛋️ 馬尼拉轉機（約 12 小時）','貴賓室使用規則、行李是否直掛都要向菲航確認；登機證日期問題未確認'],
+['04-05','2027-04-05T11:25',TW,815,'trans','✈️ PR112 馬尼拉 MNL → 洛杉磯 LAX','LAX 當地 10:00 抵達（跨日線）'],
+['04-05','2027-04-05T10:00',US,90,'trans','🛬 抵達 LAX、入境','預留 60–90 分鐘；ESTA 要先辦好'],
+['04-05','2027-04-05T11:30',US,60,'trans','🚗 SkyHorse 取 Tesla Model Y','取車地點先確認；車身拍照存證；第二駕駛一起出示證件'],
+['04-05','2027-04-05T12:30',US,45,'trans','🚗 開到 Santa Monica、寄放行李','落地當天只開這一段'],
+['04-05','2027-04-05T13:30',US,60,'food','🍽️ 午餐 · Third Street Promenade'],
+['04-05','2027-04-05T15:00',US,120,'sight','🎡 Santa Monica Pier'],
+['04-05','2027-04-05T17:00',US,90,'sight','🏄 Venice Beach','精神好可改去 El Matador（Malibu，停車少、要走階梯）',1],
+['04-05','2027-04-05T18:30',US,90,'food','🌅 日落 + 晚餐'],
+['04-05','2027-04-05T20:00',US,60,'lodge','🏨 入住 Santa Monica（需有停車位）','4/6 早上退房；住宿尚未訂'],
+['04-06','2027-04-06T08:30',US,60,'food','☕ 早餐、退房'],
+['04-06','2027-04-06T09:30',US,180,'trans','🚗 Santa Monica → Barstow（I-10 → I-15）','避開 LA 尖峰'],
+['04-06','2027-04-06T11:00',US,45,'sight','🍔 The Original McDonald\'s Museum（San Bernardino）','免費，約 10:00–17:00（第三方資料）；去的話跳過 Seven Magic Mountains',1],
+['04-06','2027-04-06T12:30',US,60,'trans','⚡ Barstow Supercharger 充電 + 午餐'],
+['04-06','2027-04-06T13:30',US,150,'trans','🚗 Barstow → Las Vegas'],
+['04-06','2027-04-06T14:30',US,60,'sight','🎨 Seven Magic Mountains','沿路停靠，免費，太累就跳過',1],
+['04-06','2027-04-06T16:00',US,60,'lodge','🏨 入住 Las Vegas #1','先問清楚 Resort Fee 與停車費；住宿尚未訂'],
+['04-06','2027-04-06T17:30',US,60,'sight','🎡 High Roller 摩天輪','官網提前買'],
+['04-06','2027-04-06T18:45',US,75,'food','🍽️ 晚餐'],
+['04-06','2027-04-06T20:00',US,120,'fest','🌐 The Sphere 晚場','場次與票價以官網為準；入場預留 30 分鐘'],
+['04-06','2027-04-06T22:00',US,90,'sight','🎰 賭場初體驗','先訂損失上限，帶護照',1],
+['04-07','2027-04-07T06:30',US,30,'food','☕ 早餐、退房'],
+['04-07','2027-04-07T07:00',US,180,'trans','🚗 Vegas → St. George / Kanab','輪流開'],
+['04-07','2027-04-07T10:00',US,45,'trans','⚡ 補電 + 早午餐'],
+['04-07','2027-04-07T10:45',US,135,'trans','🚗 → Page, Arizona'],
+['04-07','2027-04-07T13:00',US,90,'food','🍽️ Page 午餐，導覽報到','提早 30 分鐘報到'],
+['04-07','2027-04-07T14:30',US,90,'sight','🌀 Lower Antelope Canyon 導覽','時間依確認信；Navajo Nation 有日光節約，可能差 1 小時，要確認'],
+['04-07','2027-04-07T16:30',US,60,'lodge','🏨 入住 Page 旅館','住宿尚未訂；問停車與 EV 充電'],
+['04-07','2027-04-07T18:30',US,90,'sight','🌅 Horseshoe Bend 日落','約 19:15 日落；睡不夠就砍這站'],
+['04-07','2027-04-07T20:30',US,60,'food','🍽️ Page 晚餐，早睡'],
+['04-08','2027-04-08T07:00',US,30,'food','☕ 早餐、退房，Page 充滿電'],
+['04-08','2027-04-08T07:30',US,180,'trans','🚗 Page → Kanab / St. George'],
+['04-08','2027-04-08T10:30',US,60,'trans','⚡ 補電 + 午餐'],
+['04-08','2027-04-08T11:30',US,180,'trans','🚗 → Las Vegas'],
+['04-08','2027-04-08T14:30',US,60,'lodge','🏨 入住 Las Vegas #2','住宿尚未訂'],
+['04-08','2027-04-08T16:00',US,120,'food','🎰 賭場 / 晚餐'],
+['04-08','2027-04-08T18:30',US,120,'fest','🎭 Cirque du Soleil','4/8 週四：Mystère、O、Michael Jackson ONE；18:30 或 21:00 場，票尚未買'],
+['04-09','2027-04-09T07:30',US,150,'trans','🚗 Las Vegas → Barstow','退房後出發'],
+['04-09','2027-04-09T10:00',US,60,'trans','⚡ Barstow 補電 + 早午餐'],
+['04-09','2027-04-09T11:00',US,90,'trans','🚗 → Palm Desert'],
+['04-09','2027-04-09T12:30',US,60,'lodge','🏨 Holiday Inn Express Palm Desert（套票 4/9–4/12）','先寄放行李，換好裝備'],
+['04-09','2027-04-09T14:30',US,60,'trans','🚌 Shuttle 前往會場'],
+['04-09','2027-04-09T16:00',US,300,'fest','🎨 Coachella Day 1 進場','手環與接駁券要先收到'],
+['04-09','2027-04-09T21:00',US,240,'fest','🎵 Friday Headliner'],
+['04-09','2027-04-10T01:00',US,60,'trans','🚌 Shuttle 回飯店'],
+['04-10','2027-04-10T09:30',US,120,'sight','🚡 Palm Springs Aerial Tramway'],
+['04-10','2027-04-10T11:30',US,90,'food','🍽️ 午餐、回飯店小休'],
+['04-10','2027-04-10T14:00',US,60,'trans','🚌 Shuttle 進場'],
+['04-10','2027-04-10T15:00',US,360,'fest','🎵 Coachella Day 2 下午場'],
+['04-10','2027-04-10T21:00',US,240,'fest','🎵 Saturday Headliner'],
+['04-10','2027-04-11T01:00',US,60,'trans','🚌 Shuttle 回飯店'],
+['04-11','2027-04-11T10:00',US,120,'lodge','🏊 飯店泳池補眠'],
+['04-11','2027-04-11T12:00',US,150,'sight','🌊 Palm Springs Surf Club'],
+['04-11','2027-04-11T14:30',US,60,'trans','🚌 Shuttle 進場'],
+['04-11','2027-04-11T15:30',US,330,'fest','🎵 Coachella Day 3 進場'],
+['04-11','2027-04-11T21:00',US,180,'fest','🎵 Sunday Headliner 壓軸','週日宵禁 12am'],
+['04-11','2027-04-12T00:00',US,60,'trans','🚌 Shuttle 回飯店'],
+['04-12','2027-04-12T10:00',US,150,'trans','🏨 退房、🚗 Palm Desert → LA','出發電量 ≥ 80%，輪流開'],
+['04-12','2027-04-12T12:30',US,60,'food','🍔 Grand Central Market 午餐'],
+['04-12','2027-04-12T14:00',US,90,'sight','🎯 LA Gun Club 靶場','帶護照；累了可砍',1],
+['04-12','2027-04-12T15:30',US,45,'sight','🎮 GTA 5 聖地（Florence & Normandie）','開車繞過拍照，不要久留',1],
+['04-12','2027-04-12T16:30',US,60,'lodge','🏨 入住 Hollywood / Studio City（4/12–14）','住宿尚未訂；連住 2 晚'],
+['04-12','2027-04-12T18:30',US,120,'sight','🔭 Griffith Observatory 日落 + Hollywood Sign'],
+['04-12','2027-04-12T20:30',US,120,'sight','🌟 Hollywood Walk of Fame、TCL 中國戲院 + 晚餐'],
+['04-13','2027-04-13T09:00',US,90,'sight','🍄 Universal Studios：Super Nintendo World','App 預約入場時段'],
+['04-13','2027-04-13T10:30',US,90,'sight','⚡ Harry Potter — Hogsmeade'],
+['04-13','2027-04-13T12:00',US,75,'food','🌭 Springfield 午餐'],
+['04-13','2027-04-13T13:30',US,60,'sight','🎬 Studio Tour'],
+['04-13','2027-04-13T15:00',US,150,'sight','🎢 The Mummy、Jurassic World 等'],
+['04-13','2027-04-13T17:30',US,90,'sight','🦕 Jurassic Park 水上設施'],
+['04-13','2027-04-13T19:00',US,90,'food','🍽️ CityWalk 晚餐'],
+['04-14','2027-04-14T07:30',US,60,'lodge','🏨 退房（行李全部帶著）'],
+['04-14','2027-04-14T08:30',US,120,'sight','🎨 The Getty Center（免費入場，停車 $25）','塞車就放棄',1],
+['04-14','2027-04-14T12:00',US,90,'food','🍽️ 最後午餐，Tesla 充到合約要求電量'],
+['04-14','2027-04-14T13:30',US,30,'trans','🚗 還 Tesla','13:30 前還車，拍照存證'],
+['04-14','2027-04-14T14:00',US,175,'trans','🧳 LAX 菲航報到、托運行李'],
+['04-14','2027-04-14T16:55',US,870,'trans','✈️ PR123 LAX → 馬尼拉 MNL','約 14.5 小時；馬尼拉 4/15 約 22:25 抵達（我的換算，以訂位確認單為準）'],
+['04-15','2027-04-15T22:30',TW,480,'trans','🛋️ 馬尼拉過夜轉機（約 8 小時）','貴賓室或機場旅館；貴賓室營業時間向菲航確認'],
+['04-16','2027-04-16T06:30',TW,130,'trans','✈️ PR890 馬尼拉 MNL → 桃園 TPE','08:40 抵達，補眠調時差'],
+];
+const tlOff=new Set();let tlHidePast=false;
+function tlNow(){const v=document.getElementById('tlsim').value;return v?new Date(v+':00+08:00'):new Date();}
+function tlFmt(d,tz){return new Intl.DateTimeFormat('zh-TW',{timeZone:tz,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);}
+function tlHM(d,tz){return new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(d);}
+function tlRender(){
+  const now=tlNow();const ev=TL.map(e=>{const s=new Date(e[1]+':00'+e[2]);return {day:e[0],s,en:new Date(s.getTime()+e[3]*60000),tz:e[2],type:e[4],t:e[5],n:e[6]||'',opt:!!e[7]};}).sort((a,b)=>a.s-b.s);
+  const vis=ev.filter(e=>!tlOff.has(e.type));
+  const nxt=vis.find(e=>e.s>now&&!(e.opt));
+  const first=ev[0].s;const days=Math.ceil((first-new Date())/86400000);
+  document.getElementById('tlcount').textContent=(new Date()<first?'距離出發（4/4 21:00 桃園）還有約 '+days+' 天。':'旅程進行中或已結束。')+(document.getElementById('tlsim').value?' 目前顯示的是預覽時間。':'');
+  let html='';const byDay={};vis.forEach(e=>{(byDay[e.day]=byDay[e.day]||[]).push(e);});
+  Object.keys(byDay).sort().forEach(d=>{
+    const list=byDay[d];const allDone=list.every(e=>now>=e.en);
+    if(tlHidePast&&allDone)return;
+    const meta=TL_DAYS[d]||['',''];
+    html+='<div class="tl-day'+(allDone?' alldone':'')+'">'+d.replace('-','/').replace(/^0/,'')+' ('+meta[0]+')<small>'+meta[1]+'</small></div>';
+    list.forEach(e=>{
+      const past=now>=e.en,cur=now>=e.s&&now<e.en;
+      if(tlHidePast&&past)return;
+      const tzn=e.tz===TW?'台灣/馬尼拉':'美西';
+      const tw=e.tz===TW?'':'<small>台灣 '+tlFmt(e.s,'Asia/Taipei')+'</small>';
+      html+='<div class="tl-item '+TL_TYPES[e.type][1]+(past?' past':'')+(cur?' now':'')+(e.opt?' opt':'')+'">'
+       +'<div class="tl-time">'+tlHM(e.s,e.tz==TW?'Asia/Taipei':'America/Los_Angeles')+'–'+tlHM(e.en,e.tz==TW?'Asia/Taipei':'America/Los_Angeles')+'<small>'+tzn+'</small>'+tw+'</div>'
+       +'<div class="tl-body"><div class="tl-title">'+e.t+(e.opt?'<span class="tl-tag">可選</span>':'')+(cur?'<span class="tl-tag now">進行中</span>':'')+(e===nxt&&!cur?'<span class="tl-tag next">下一個</span>':'')+'</div>'
+       +(e.n?'<div class="tl-sub">'+e.n+'</div>':'')+'</div></div>';
+    });
+  });
+  document.getElementById('tllist').innerHTML=html||'<div class="tl-note">沒有符合的事件。</div>';
+}
+function tlScroll(){const el=document.querySelector('#tllist .tl-item.now')||document.querySelector('#tllist .tl-item:not(.past)');if(el)el.scrollIntoView({block:'center'});}
+function tlInit(){
+  const bar=document.getElementById('tlbar');
+  Object.keys(TL_TYPES).forEach(k=>{const c=document.createElement('span');c.className='tl-chip '+TL_TYPES[k][1];c.style.borderColor=TL_TYPES[k][2];c.textContent=TL_TYPES[k][0];c.onclick=()=>{tlOff.has(k)?tlOff.delete(k):tlOff.add(k);c.classList.toggle('off');tlRender();};bar.appendChild(c);});
+  const h=document.createElement('span');h.className='tl-chip';h.style.borderColor='#999';h.textContent='隱藏已過';h.onclick=()=>{tlHidePast=!tlHidePast;h.style.background=tlHidePast?'#ddd':'';tlRender();};bar.appendChild(h);
+  tlRender();setInterval(tlRender,30000);
+}
+initCL();rn();tlInit();
 </script>
 </body>
 </html>
