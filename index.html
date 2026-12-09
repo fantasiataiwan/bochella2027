@@ -231,6 +231,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dusk);
   </div>
   <div class="day-body">
     <div class="sched">
+      <div class="si"><div class="st">14:00</div><div class="sd">🚗 機場接送從家裡出發（已約好）。車程時間依住處，到機場時間會比 18:00 早，可以先吃飯、辦報到</div></div>
       <div class="si"><div class="st">18:00</div><div class="sd">桃園機場報到（清明連假首日人多，建議 18:00 前到）</div></div>
       <div class="si"><div class="st">21:00</div><div class="sd">✈️ 菲航 PR895 起飛 TPE → MNL（2 小時 25 分）</div></div>
       <div class="si"><div class="st">23:25</div><div class="sd">抵達馬尼拉。同一張票轉機，行李通常直掛（訂位後向菲航確認）</div></div>
@@ -473,6 +474,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dusk);
   </div>
   <div class="day-body">
     <div class="sched">
+      <div class="si"><div class="st">約 10:10 前</div><div class="sd">🚗 機場接送（已約好）：落地後 90 分鐘內上車，08:40 落地後入境、領行李要抓時間</div></div>
       <div class="si"><div class="st">08:40</div><div class="sd">🏠 抵達桃園（4/16 週五），補眠、調時差；週末兩天休息</div></div>
     </div>
   </div>
@@ -1040,6 +1042,7 @@ const TW='+08:00',US='-07:00';
 const TL_BK={c53:['尚未確認租車細節','✓ 已確認'],c54:['尚未買票','✓ 已買票'],c55:['尚未買票','✓ 已買票'],c50:['尚未預約導覽','✓ 已預約']};
 // [day, 本地開始時間, 時區, 分鐘, 類型, 標題, 備註, 可選?]
 const TL=[
+['04-04','2027-04-04T14:00',TW,240,'trans','🚗 機場接送：從家出發到桃園機場','已約好；車程依住處，18:00 前到機場報到'],
 ['04-04','2027-04-04T21:00',TW,145,'trans','✈️ PR895 桃園 TPE → 馬尼拉 MNL','21:00 起飛，23:25 抵達'],
 ['04-04','2027-04-04T23:25',TW,680,'trans','🛋️ 馬尼拉轉機（約 12 小時）','貴賓室使用規則、行李是否直掛都要向菲航確認；登機證日期問題未確認'],
 ['04-05','2027-04-05T11:25',TW,815,'trans','✈️ PR112 馬尼拉 MNL → 洛杉磯 LAX','LAX 當地 10:00 抵達（跨日線）'],
@@ -1120,6 +1123,7 @@ const TL=[
 ['04-14','2027-04-14T16:55',US,870,'trans','✈️ PR123 LAX → 馬尼拉 MNL','約 14.5 小時；馬尼拉 4/15 約 22:25 抵達（我的換算，以訂位確認單為準）'],
 ['04-15','2027-04-15T22:30',TW,480,'trans','🛋️ 馬尼拉過夜轉機（約 8 小時）','貴賓室或機場旅館；貴賓室營業時間向菲航確認'],
 ['04-16','2027-04-16T06:30',TW,130,'trans','✈️ PR890 馬尼拉 MNL → 桃園 TPE','08:40 抵達，補眠調時差'],
+['04-16','2027-04-16T08:40',TW,90,'trans','🚗 機場接送上車','已約好；落地後 90 分鐘內上車，約 10:10 前；入境、領行李要預留時間'],
 ];
 const tlOff=new Set();let tlHidePast=false;
 function tlNow(){const v=document.getElementById('tlsim').value;return v?new Date(v+':00+08:00'):new Date();}
